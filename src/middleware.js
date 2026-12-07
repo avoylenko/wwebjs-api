@@ -2,6 +2,13 @@ const { globalApiKey, rateLimitMax, rateLimitWindowMs } = require('./config')
 const { sendErrorResponse } = require('./utils')
 const { validateSession } = require('./sessions')
 const rateLimiting = require('express-rate-limit')
+const crypto = require('crypto')
+
+// Compare secrets in constant time; hashing first makes both buffers the same length.
+const safeEqual = (a, b) => crypto.timingSafeEqual(
+  crypto.createHash('sha256').update(String(a)).digest(),
+  crypto.createHash('sha256').update(String(b)).digest()
+)
 
 const apikey = async (req, res, next) => {
   /*
@@ -20,7 +27,7 @@ const apikey = async (req, res, next) => {
   */
   if (globalApiKey) {
     const apiKey = req.headers['x-api-key']
-    if (!apiKey || apiKey !== globalApiKey) {
+    if (!apiKey || !safeEqual(apiKey, globalApiKey)) {
       return sendErrorResponse(res, 403, 'Invalid API key')
     }
   }
