@@ -6,8 +6,8 @@ const crypto = require('crypto')
 
 // Compare secrets in constant time; hashing first makes both buffers the same length.
 const safeEqual = (a, b) => crypto.timingSafeEqual(
-  crypto.createHash('sha256').update(String(a)).digest(),
-  crypto.createHash('sha256').update(String(b)).digest()
+  crypto.createHash('sha256').update(a).digest(),
+  crypto.createHash('sha256').update(b).digest()
 )
 
 const apikey = async (req, res, next) => {
